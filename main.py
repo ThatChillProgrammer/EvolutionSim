@@ -16,7 +16,6 @@ screen = pygame.display.set_mode((720, 720))
 clock = pygame.time.Clock()
 running = True
 dt = 0
-player_pos = pygame.Vector2(screen.get_width() / 2, screen.get_height() / 2)
 
 spawnedFood = []
 spawnedHerbivores = []
@@ -41,23 +40,26 @@ def handleFood():
         for i in spawnedFood:
             if i.expiresIn <=0 and i.radius<=0: spawnedFood.pop(index); index-=1; continue;
             index += 1
+
 def getFood(i,pos):
     pos = [int(pos[0]),int(pos[1])]
-    while i.position[0]<pos[0] and i.position[1]<pos[1]:
-        if (pos[0]-i.position[0])<0:
-            i.position[0] -= (i.speed*10) * dt
-        if (pos[1]-i.position[1])<0:
-            i.position[0] -= (i.speed*10) * dt
-        if (pos[0]-i.position[0])>0:
-            i.position[0] += (i.speed*10) * dt
-        if (pos[1]-i.position[1])>0:
-            i.position[0] += (i.speed*10) * dt
-        return [i.position[0], i.position[1]]
+    if pos[0]==i.position[0] and pos[1]==i.position[1]:
+        print("done")
+        return []
+    if (pos[0]-i.position[0])<0:
+        i.position[0] -= (i.speed*10) * dt
+    if (pos[1]-i.position[1])<0:
+        i.position[1] -= (i.speed*10) * dt
+    if (pos[0]-i.position[0])>0:
+        i.position[0] += (i.speed*10) * dt
+    if (pos[1]-i.position[1])>0:
+        i.position[1] += (i.speed*10) * dt
+    return [i.position[0], i.position[1]]
 
 
 def searchForFood(i,angle):
     for j in np.arange(angle-1,angle+1, 0.1):
-        h=50
+        h=80
         x=i.position[0]+np.cos(j)*h
         y=i.position[1]+np.sin(j)*h
 
@@ -69,20 +71,21 @@ def searchForFood(i,angle):
             if yin >= 720: yin=720-1
             if yin < 0: yin=0
             cur_pix = screen.get_at((int(xin),int(yin)))
-            if cur_pix[:3]!=(0, 255, 0):
+            if cur_pix[:3]==(0, 255, 0):
                 return [xin,yin]
-            #gfxdraw.pixel(screen,int(xin), int(yin), (255,255,255,0))
-            return 0
+            gfxdraw.pixel(screen,int(xin), int(yin), (255,255,255,255))
+    return []
 def handleHerbivores(angle):
     index = 0
     for i in spawnedHerbivores:
-        if i.hungerLevel<50:
+        if i.hungerLevel<50 and i.seesFood==[]:
             status = searchForFood(i,angle)
-            if status != 0:
-                pos = getFood(i,status)
+            spawnedFood[index].seesFood = status
+            if spawnedFood[index].seesFood != []:
+                pos = getFood(i,spawnedFood[index].seesFood)
                 if pos != None:
-                    spawnedHerbivores[0]=pos[0]
-                    spawnedHerbivores[0]=pos[1]
+                    spawnedHerbivores[index].position[0]=pos[0]
+                    spawnedHerbivores[index].position[1]=pos[1]
         if i.radius < 10 and i.age<5:spawnedHerbivores[index].radius += 0.25
         if i.age >= 5:spawnedHerbivores[index].radius -= 0.1
         else:spawnedHerbivores[index].age += 0.0025
@@ -95,7 +98,8 @@ def handleHerbivores(angle):
         index += 1
 
 angle = 0
-while running:
+num=0
+while running and num == 0:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
@@ -106,16 +110,6 @@ while running:
     handleHerbivores(angle)
     angle += 0.025
             
-    pygame.draw.circle(screen, "red", player_pos, 10)
-    keys = pygame.key.get_pressed()
-    if keys[pygame.K_w]:
-        player_pos.y -= 300 * dt
-    if keys[pygame.K_s]:
-        player_pos.y += 300 * dt
-    if keys[pygame.K_a]:
-        player_pos.x -= 300 * dt
-    if keys[pygame.K_d]:
-        player_pos.x += 300 * dt
 
     pygame.display.flip()
     dt = clock.tick(60) / 1000
