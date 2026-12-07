@@ -4,7 +4,7 @@ class Herbivore:
     def __init__(self,screenSZ):
         self.radius = 0
         self.health = 100
-        self.speed = 15
+        self.speed = 5
         self.hungerLevel = 49
         self.energy = 100
         self.age = 0

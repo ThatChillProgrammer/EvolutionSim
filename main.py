@@ -1,16 +1,15 @@
-from classes import food
 from classes.herbivore import Herbivore
-from lib.mlengine import Network
+#from lib.mlengine import Network
 from classes.food import Food
-from pygame import gfxdraw
+#from pygame import gfxdraw
 import numpy as np
 import pygame
 
 pygame.init()
 pygame.mixer.init()
-pygame.mixer.music.load("./music/song1.mp3")
+pygame.mixer.music.load("./music/song2.mp3")
 pygame.mixer.music.play()
-pygame.mixer.music.set_pos(5)
+pygame.mixer.music.set_pos(0)
 
 screen = pygame.display.set_mode((720, 720))
 clock = pygame.time.Clock()
@@ -43,8 +42,8 @@ def handleFood():
 
 def getFood(i,pos):
     pos = [int(pos[0]),int(pos[1])]
-    if pos[0]==i.position[0] and pos[1]==i.position[1]:
-        print("done")
+    if pos[0]==int(i.position[0]) and pos[1]==int(i.position[1]):
+        res = checkForFoodHerbivoreCollisions(i)
         return []
     if (pos[0]-i.position[0])<0:
         i.position[0] -= (i.speed*10) * dt
@@ -56,12 +55,15 @@ def getFood(i,pos):
         i.position[1] += (i.speed*10) * dt
     return [i.position[0], i.position[1]]
 
+def moveToARandomLocation():
+    return [np.random.randint(0,30), np.random.randint(0,30)]
+
 
 def searchForFood(i,angle):
     for j in np.arange(angle-1,angle+1, 0.1):
         h=80
-        x=i.position[0]+np.cos(j)*h
-        y=i.position[1]+np.sin(j)*h
+        #x=i.position[0]+np.cos(j)*h
+        #y=i.position[1]+np.sin(j)*h
 
         for height in range(h):
             xin=i.position[0]+np.cos(j)*height
@@ -73,22 +75,24 @@ def searchForFood(i,angle):
             cur_pix = screen.get_at((int(xin),int(yin)))
             if cur_pix[:3]==(0, 255, 0):
                 return [xin,yin]
-            gfxdraw.pixel(screen,int(xin), int(yin), (255,255,255,255))
+            #gfxdraw.pixel(screen,int(xin), int(yin), (255,255,255,255))
     return []
 def handleHerbivores(angle):
     index = 0
     for i in spawnedHerbivores:
-        if i.hungerLevel<50 and i.seesFood==[]:
+        # DEAL WITH FOOD ################################################
+        if i.hungerLevel<50:
             status = searchForFood(i,angle)
-            spawnedFood[index].seesFood = status
-            if spawnedFood[index].seesFood != []:
-                pos = getFood(i,spawnedFood[index].seesFood)
-                if pos != None:
-                    spawnedHerbivores[index].position[0]=pos[0]
-                    spawnedHerbivores[index].position[1]=pos[1]
+            spawnedHerbivores[index].seesFood = status
+            if spawnedHerbivores[index].seesFood != []:
+                pos = getFood(i,spawnedHerbivores[index].seesFood)
+                if pos == []:
+                    spawnedHerbivores[index].hungerLevel = 100
+            spawnedHerbivores[index].seesFood = []
+        ################################################################
         if i.radius < 10 and i.age<5:spawnedHerbivores[index].radius += 0.25
         if i.age >= 5:spawnedHerbivores[index].radius -= 0.1
-        else:spawnedHerbivores[index].age += 0.0025
+        else:spawnedHerbivores[index].age += 0.001
         pygame.draw.circle(screen,i.color,i.position,i.radius)
         pygame.draw.circle(screen,(250,200,152),i.position,i.radius-2)
         index += 1
@@ -97,23 +101,40 @@ def handleHerbivores(angle):
         if i.age <=0 or i.radius<=0: spawnedHerbivores.pop(index); index-=1; continue;
         index += 1
 
+def checkForFoodHerbivoreCollisions(i):
+    index = 0
+    for j in spawnedFood:
+        distance = np.sqrt((i.position[0]-j.position[0])**2+(i.position[1]-j.position[1])**2)
+        if distance < i.radius:
+            spawnedFood.pop(index)
+            return True
+        index+=1
+    return False
+
+
+
+
+
+
+
+
+
+
+
 angle = 0
-num=0
-while running and num == 0:
+while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-
     screen.fill("black")
 
     handleFood()
     handleHerbivores(angle)
-    angle += 0.025
-            
 
+
+
+    angle += 0.025
     pygame.display.flip()
     dt = clock.tick(60) / 1000
 
 pygame.quit()
-
-
