@@ -25,17 +25,10 @@ for i in range(4):
 def handleFood():
     for i in range(10):
         food_ = Food(screenSZ=720)
-        if len(spawnedFood)<10:
-            spawnedFood.append(food_)
+        if len(spawnedFood)<10:spawnedFood.append(food_)
     else:
         index = 0
-        for i in spawnedFood:
-            if i.radius < 5 and i.expiresIn>0:spawnedFood[index].radius += 0.25
-            if i.expiresIn <= 0:spawnedFood[index].radius -= 0.1
-            else:spawnedFood[index].expiresIn -= 0.025
-            pygame.draw.circle(screen,i.color,i.position,i.radius)
-            index += 1
-        index = 0
+        for i in spawnedFood:i.drawSelf(screen)
         for i in spawnedFood:
             if i.expiresIn <=0 and i.radius<=0: spawnedFood.pop(index); index-=1; continue;
             index += 1
