@@ -16,12 +16,9 @@ class Herbivore:
         self.position = [random.randint(10,screenSZ-10),random.randint(10,screenSZ-10)]
         self.seesFood = []
         self.state = ""   # Hungry, Thirsty, Mating, Tired 
+
     def __getFood(self,foodPosition,dt):
         pos = [int(foodPosition[0]),int(foodPosition[1])]
-        if pos[0]==int(self.position[0]) and pos[1]==int(self.position[1]):
-            #res = checkForFoodHerbivoreCollisions(self)
-            print("hi")
-            return []
         if (pos[0]-self.position[0])<0:
             self.position[0] -= (self.speed*10) * dt
         if (pos[1]-self.position[1])<0:
@@ -31,6 +28,7 @@ class Herbivore:
         if (pos[1]-self.position[1])>0:
             self.position[1] += (self.speed*10) * dt
         return [self.position[0], self.position[1]]
+
     def __searchForFood(self,angle,screen):
         for j in np.arange(angle-1,angle+1, 0.1):
             h=80
@@ -47,23 +45,24 @@ class Herbivore:
                     return [xin,yin]
         return []
     def setHerbivoresState(self,angle,screen,dt):
-            if self.hungerLevel<50:
-                status = self.__searchForFood(angle,screen)
-                self.seesFood = status
-                if self.seesFood != []:
-                    pos = self.__getFood(self.seesFood,dt)
-                    if pos == []:
-                        self.hungerLevel = 100
-                self.seesFood = []
-            if self.radius < 10 and self.age<5:self.radius += 0.25
-            if self.age >= 5:self.radius -= 0.1
-            else:self.age += 0.001
-            pygame.draw.circle(screen,self.color,self.position,self.radius)
-            pygame.draw.circle(screen,(250,200,152),self.position,self.radius-2)
-            if self.age <=0 or self.radius<=0: self.state = "dead"
-            if self.radius < 10 and self.age<5:self.radius += 0.25
-            if self.age >= 5:self.radius -= 0.1
-            else:self.age += 0.001
+        #SPAWN
+        if self.radius < 10 and self.age<5:self.radius += 0.25
+        #SPAWN
+        #FOOD
+        if self.hungerLevel<50 and self.seesFood == []:
+            status = self.__searchForFood(angle,screen)
+            self.seesFood = status
+        if self.seesFood != []: self.__getFood(self.seesFood,dt)
+        #FOOD
+        #RANDOM WALK
+            
+        #RANDOM WALK
+        #DEATH
+        if self.age >= 5:self.radius -= 0.1
+        else:self.age += 0.001
+        #DEATH
+        pygame.draw.circle(screen,self.color,self.position,self.radius)
+        pygame.draw.circle(screen,(250,200,152),self.position,self.radius-2)
             
 
 

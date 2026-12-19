@@ -1,7 +1,5 @@
 from classes.herbivore import Herbivore
-#from lib.mlengine import Network
 from classes.food import Food
-#from pygame import gfxdraw
 import numpy as np
 import pygame
 
@@ -33,16 +31,12 @@ def handleFood():
             if i.expiresIn <=0 and i.radius<=0: spawnedFood.pop(index); index-=1; continue;
             index += 1
 
-
-def moveToARandomLocation():
-    return [np.random.randint(0,30), np.random.randint(0,30)]
-
-
 def handleHerbivores(angle):
     for i in spawnedHerbivores:
         i.setHerbivoresState(angle,screen,dt)
         pygame.draw.circle(screen,i.color,i.position,i.radius)
         pygame.draw.circle(screen,(250,200,152),i.position,i.radius-2)
+        checkForFoodHerbivoreCollisions(i)
     index = 0
     for i in spawnedHerbivores:
         if i.state=="dead": spawnedHerbivores.pop(index); index-=1; continue;
@@ -54,6 +48,8 @@ def checkForFoodHerbivoreCollisions(i):
         distance = np.sqrt((i.position[0]-j.position[0])**2+(i.position[1]-j.position[1])**2)
         if distance < i.radius:
             spawnedFood.pop(index)
+            i.hungerLevel = 100
+            i.seesFood = []
             return True
         index+=1
     return False
