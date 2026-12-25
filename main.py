@@ -7,7 +7,7 @@ pygame.init()
 pygame.mixer.init()
 pygame.mixer.music.load("./music/song2.mp3")
 #pygame.mixer.music.play()
-#pygame.mixer.music.set_pos(0)
+#pygame.mixer.music.set_pos(10)
 
 screen = pygame.display.set_mode((720, 720))
 clock = pygame.time.Clock()
@@ -34,12 +34,11 @@ def handleFood():
 def handleHerbivores(angle):
     for i in spawnedHerbivores:
         i.setHerbivoresState(angle,screen,dt)
-        pygame.draw.circle(screen,i.color,i.position,i.radius)
-        pygame.draw.circle(screen,(250,200,152),i.position,i.radius-2)
-        checkForFoodHerbivoreCollisions(i)
+        if i.seesFood!=[]:
+            checkForFoodHerbivoreCollisions(i)
     index = 0
     for i in spawnedHerbivores:
-        if i.state=="dead": spawnedHerbivores.pop(index); index-=1; continue;
+        if i.radius<=0: spawnedHerbivores.pop(index); index-=1; continue;
         index += 1
 
 def checkForFoodHerbivoreCollisions(i):

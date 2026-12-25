@@ -7,7 +7,7 @@ class Herbivore:
         self.radius = 0
         self.health = 100
         self.speed = 5
-        self.hungerLevel = 49
+        self.hungerLevel = 80
         self.energy = 100
         self.age = 0
         self.reproductiveDrive = 0
@@ -15,9 +15,10 @@ class Herbivore:
         self.color = 'orange'
         self.position = [random.randint(10,screenSZ-10),random.randint(10,screenSZ-10)]
         self.seesFood = []
+        self.waypoint = []
         self.state = ""   # Hungry, Thirsty, Mating, Tired 
 
-    def __getFood(self,foodPosition,dt):
+    def __moveTo(self,foodPosition,dt):
         pos = [int(foodPosition[0]),int(foodPosition[1])]
         if (pos[0]-self.position[0])<0:
             self.position[0] -= (self.speed*10) * dt
@@ -27,6 +28,9 @@ class Herbivore:
             self.position[0] += (self.speed*10) * dt
         if (pos[1]-self.position[1])>0:
             self.position[1] += (self.speed*10) * dt
+        self.hungerLevel -= 0.1
+        if self.hungerLevel<0: self.hungerLevel=0
+        print(self.hungerLevel, self.seesFood)
         return [self.position[0], self.position[1]]
 
     def __searchForFood(self,angle,screen):
@@ -46,19 +50,33 @@ class Herbivore:
         return []
     def setHerbivoresState(self,angle,screen,dt):
         #SPAWN
-        if self.radius < 10 and self.age<5:self.radius += 0.25
+        if self.radius < 10 and self.age<5 and self.hungerLevel>0:self.radius += 0.25
         #SPAWN
         #FOOD
         if self.hungerLevel<50 and self.seesFood == []:
             status = self.__searchForFood(angle,screen)
             self.seesFood = status
-        if self.seesFood != []: self.__getFood(self.seesFood,dt)
+        if self.seesFood != []: 
+            self.waypoint = []
+            self.__moveTo(self.seesFood,dt)
         #FOOD
         #RANDOM WALK
-            
+        if self.waypoint==[] and self.seesFood==[]: 
+            randomNum1 = random.randint(int(self.position[0]-60),int(self.position[0]+60))
+            randomNum2 = random.randint(int(self.position[1]-60),int(self.position[1]+60))
+            self.waypoint=[randomNum1,randomNum2]
+            if self.waypoint[0]>=710: self.waypoint[0]=710
+            if self.waypoint[0]<=10: self.waypoint[0]=10
+            if self.waypoint[1]>=710: self.waypoint[1]=710
+            if self.waypoint[1]<=10: self.waypoint[1]=10
+        if self.waypoint!=[] and self.seesFood==[]:
+            self.__moveTo(self.waypoint,dt)
+            distance = np.sqrt((self.waypoint[0]-self.position[0])**2+(self.waypoint[1]-self.position[1])**2)
+            if distance < self.radius: self.waypoint = []
         #RANDOM WALK
         #DEATH
         if self.age >= 5:self.radius -= 0.1
+        if self.hungerLevel <= 0: self.radius -= 0.1
         else:self.age += 0.001
         #DEATH
         pygame.draw.circle(screen,self.color,self.position,self.radius)
