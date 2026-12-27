@@ -48,7 +48,7 @@ def checkForFoodHerbivoreCollisions(i):
         if distance < i.radius:
             spawnedFood.pop(index)
             i.hungerLevel = 100
-            i.seesFood = []
+            #i.seesFood = []
             return True
         index+=1
     return False
