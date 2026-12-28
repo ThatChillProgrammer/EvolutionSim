@@ -5,7 +5,8 @@ import pygame
 
 class Herbivore(Creature):
     def __init__(self,screenSZ,spawn):
-        super().__init__(color='orange',screenSZ=screenSZ,spawn=spawn)
+        super().__init__(color='orange',spawn=spawn)
+        self.screenSZ = screenSZ
     def setHerbivoresState(self,angle,screen,dt):
         #SPAWN
         if self.radius < 10 and self.age<5 and self.hungerLevel>0:self.radius += 0.25
@@ -20,7 +21,7 @@ class Herbivore(Creature):
             if [int(self.position[0]),int(self.position[1])] == [int(self.seesFood[0]),int(self.seesFood[1])]: self.seesFood = []
         #FOOD
         #mating
-        if self.hungerLevel>=50 and self.reproductiveDrive==100:
+        if self.hungerLevel>=50 and self.reproductiveDrive>=100 and self.seesMate == []:
             status = super()._searchForMate(angle,screen)
             self.seesMate = status
         if self.seesMate != [] and self.seesFood == []: 
@@ -39,15 +40,14 @@ class Herbivore(Creature):
             if self.waypoint[1]<=10: self.waypoint[1]=10
         if self.waypoint!=[] and self.seesFood==[]:
             super()._moveTo(self.waypoint,dt)
-            #distance = np.sqrt((self.waypoint[0]-self.position[0])**2+(self.waypoint[1]-self.position[1])**2)
-            #if distance < self.radius: self.waypoint = []
-            if [int(self.position[0]),int(self.position[1])] == [int(self.waypoint[0]),int(self.waypoint[1])]: self.waypoint = []
+            distance = np.sqrt((self.waypoint[0]-self.position[0])**2+(self.waypoint[1]-self.position[1])**2)
+            if distance+5 < self.radius: self.waypoint = []
+            #if [int(self.position[0]),int(self.position[1])] == [int(self.waypoint[0]),int(self.waypoint[1])]: self.waypoint = []
         #RANDOM WALK
         #DEATH
         if self.age >= 5:self.radius -= 0.1
         if self.hungerLevel <= 0: self.radius -= 0.03
         else:self.age += 0.001
-        print(self.age)
         #DEATH
         pygame.draw.circle(screen,self.color,self.position,self.radius)
         pygame.draw.circle(screen,(250,200,152),self.position,self.radius-2)

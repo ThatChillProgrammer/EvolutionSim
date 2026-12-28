@@ -1,8 +1,7 @@
-import random
 import numpy as np
 
 class Creature:
-    def __init__(self,color,screenSZ,spawn):
+    def __init__(self,color,spawn):
         self.radius = 0
         self.health = 100
         self.speed = 5
@@ -31,15 +30,17 @@ class Creature:
         return [self.position[0], self.position[1]]
     def _searchForFood(self,angle,screen):
         for j in np.arange(angle-1,angle+1, 0.1):
-            h=120
+            h=180
             #x=i.position[0]+np.cos(j)*h     #y=i.position[1]+np.sin(j)*h
-            for height in range(h):
-                xin=self.position[0]+np.cos(j)*height
-                yin=self.position[1]+np.sin(j)*height
-                if xin >= 720: xin=720-1
-                if xin < 0: xin=0
-                if yin >= 720: yin=720-1
-                if yin < 0: yin=0
+            cosj = np.cos(j)
+            sinj = np.sin(j)
+            for height in range(0,h,5):
+                xin=self.position[0]+cosj*height
+                yin=self.position[1]+sinj*height
+                if xin >= 720: continue
+                if xin < 0: continue
+                if yin >= 720: continue
+                if yin < 0: continue
                 cur_pix = screen.get_at((int(xin),int(yin)))
                 if cur_pix[:3]==(0, 255, 0):
                     return [xin,yin]
