@@ -24,7 +24,7 @@ class Creature:
             self.position[0] += (self.speed*10) * dt
         if (pos[1]-self.position[1])>0:
             self.position[1] += (self.speed*10) * dt
-        self.hungerLevel -= 0.1
+        self.hungerLevel -= 0.4
         if self.hungerLevel<0: self.hungerLevel=0
         #print(self.hungerLevel, self.position, self.seesFood)
         return [self.position[0], self.position[1]]

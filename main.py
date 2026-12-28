@@ -19,19 +19,18 @@ spawnedFood = []
 spawnedHerbivores = []
 for i in range(40):
     herbivore = Herbivore(screenSZ=720,spawn=[random.randint(10,720-10),random.randint(10,720-10)])
-    herbivore.hungerLevel = 49
-    herbivore.reproductiveDrive = 0
     spawnedHerbivores.append(herbivore)
+for i in range(50):
+    food_ = Food(screenSZ=screen,position=[random.randint(5,720-5),random.randint(5,720-5)])
+    spawnedFood.append(food_)
 
-def handleFood():
-    if len(spawnedFood) == 0:
-        for i in range(50):
-            food_ = Food(screenSZ=720)
-            spawnedFood.append(food_)
+def handleFood(dt):
     index = 0
     for i in spawnedFood:
-        i.drawSelf(screen)
-        if i.age>=30: spawnedFood.pop(index); index-=1; continue;
+        spawnedFood[index].drawSelf(screen)
+        reproduce = spawnedFood[index].reproduce(dt)
+        if reproduce != []: spawnedFood.append(Food(screenSZ=screen,position=reproduce))
+        if spawnedFood[index].age>=10: spawnedFood.pop(index); index-=1; continue;
         index += 1
 
 def handleHerbivores(angle):
@@ -60,7 +59,7 @@ def checkForHerbivoreCollisions(i):
     for j in spawnedHerbivores:
         if i==j: continue
         distance = np.sqrt((i.position[0]-j.position[0])**2+(i.position[1]-j.position[1])**2)
-        if distance < i.radius+10 and j.reproductiveDrive>=100:
+        if distance < i.radius+10 and j.reproductiveDrive>=150:
             herbivore = Herbivore(screenSZ=720,spawn=[j.position[0],j.position[1]])
             spawnedHerbivores.append(herbivore)
             i.hungerLevel -= 10
@@ -76,7 +75,7 @@ while running:
         if event.type == pygame.QUIT:running = False
 
     screen.fill("black")
-    handleFood()
+    handleFood(dt)
     handleHerbivores(angle)
     if angle>=360: angle=0
 

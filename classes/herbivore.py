@@ -21,7 +21,7 @@ class Herbivore(Creature):
             if [int(self.position[0]),int(self.position[1])] == [int(self.seesFood[0]),int(self.seesFood[1])]: self.seesFood = []
         #FOOD
         #mating
-        if self.hungerLevel>=50 and self.reproductiveDrive>=100 and self.seesMate == []:
+        if self.hungerLevel>=50 and self.reproductiveDrive>=150 and self.seesMate == []:
             status = super()._search(angle,screen,(255,165,0))
             self.seesMate = status
         if self.seesMate != [] and self.seesFood == []: 
