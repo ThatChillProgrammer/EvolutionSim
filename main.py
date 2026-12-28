@@ -31,7 +31,7 @@ def handleFood():
     index = 0
     for i in spawnedFood:
         i.drawSelf(screen)
-        if i.expiresIn<=0: spawnedFood.pop(index); index-=1; continue;
+        if i.age>=30: spawnedFood.pop(index); index-=1; continue;
         index += 1
 
 def handleHerbivores(angle):
