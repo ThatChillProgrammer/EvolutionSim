@@ -13,7 +13,7 @@ class Herbivore(Creature):
         #SPAWN
         #FOOD
         if self.hungerLevel<50 and self.seesFood == []:
-            status = super()._searchForFood(angle,screen)
+            status = super()._search(angle,screen,(0,255,0))
             self.seesFood = status
         if self.seesFood != []: 
             self.waypoint = []
@@ -22,7 +22,7 @@ class Herbivore(Creature):
         #FOOD
         #mating
         if self.hungerLevel>=50 and self.reproductiveDrive>=100 and self.seesMate == []:
-            status = super()._searchForMate(angle,screen)
+            status = super()._search(angle,screen,(255,165,0))
             self.seesMate = status
         if self.seesMate != [] and self.seesFood == []: 
             self.waypoint = []
