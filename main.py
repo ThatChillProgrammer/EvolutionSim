@@ -9,9 +9,9 @@ import pygame
 longestTime = 0
 longestSeed = 0
 currentTime = 0
-currentSeed = 0
+currentSeed = 10
 
-random.seed(0)
+random.seed(currentSeed)
 
 pygame.init()
 pygame.mixer.init()
@@ -102,9 +102,10 @@ def checkForCarnivoreCollisions(i):
             j.reproductiveDrive = 0
 
 
-for epochs in range(10):
+for epochs in range(250):
     #Set the random seed for this epoch to ensure reproducibility
     random.seed(currentSeed)
+    print("currentSeed: ",currentSeed)
 
     spawnedFood = []
     spawnedHerbivores = []
