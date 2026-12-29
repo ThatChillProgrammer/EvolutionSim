@@ -7,8 +7,8 @@ import pygame
 pygame.init()
 pygame.mixer.init()
 pygame.mixer.music.load("./music/song2.mp3")
-#pygame.mixer.music.play()
-#pygame.mixer.music.set_pos(10)
+pygame.mixer.music.play()
+pygame.mixer.music.set_pos(10)
 
 screen = pygame.display.set_mode((720, 720))
 clock = pygame.time.Clock()
@@ -17,7 +17,7 @@ dt = 0
 
 spawnedFood = []
 spawnedHerbivores = []
-for i in range(40):
+for i in range(32):
     herbivore = Herbivore(screenSZ=720,spawn=[random.randint(10,720-10),random.randint(10,720-10)])
     spawnedHerbivores.append(herbivore)
 for i in range(50):
@@ -27,8 +27,8 @@ for i in range(50):
 def handleFood(dt):
     index = 0
     for i in spawnedFood:
-        spawnedFood[index].drawSelf(screen)
-        reproduce = spawnedFood[index].reproduce(dt)
+        spawnedFood[index].drawSelf(screen,dt)
+        reproduce = spawnedFood[index].reproduce(screen,dt)
         if reproduce != []: spawnedFood.append(Food(screenSZ=screen,position=reproduce))
         if spawnedFood[index].age>=10: spawnedFood.pop(index); index-=1; continue;
         index += 1
@@ -59,7 +59,7 @@ def checkForHerbivoreCollisions(i):
     for j in spawnedHerbivores:
         if i==j: continue
         distance = np.sqrt((i.position[0]-j.position[0])**2+(i.position[1]-j.position[1])**2)
-        if distance < i.radius+10 and j.reproductiveDrive>=150:
+        if distance < i.radius+10 and j.reproductiveDrive>=50:
             herbivore = Herbivore(screenSZ=720,spawn=[j.position[0],j.position[1]])
             spawnedHerbivores.append(herbivore)
             i.hungerLevel -= 10
@@ -78,8 +78,6 @@ while running:
     handleFood(dt)
     handleHerbivores(angle)
     if angle>=360: angle=0
-
-
 
     angle += 0.025
     pygame.display.flip()
