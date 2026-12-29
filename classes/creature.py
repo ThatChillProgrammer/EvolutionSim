@@ -1,4 +1,5 @@
 import numpy as np
+import random
 
 class Creature:
     def __init__(self,color,spawn):
@@ -11,6 +12,8 @@ class Creature:
         self.fear = 0
         self.color = color
         self.position = spawn
+        self.searchCooldown = 1
+        self.angles = random.sample([0,1.57,3.14,4.71],k=4)
         self.seesFood = []
         self.seesMate = []
         self.waypoint = []
@@ -24,24 +27,27 @@ class Creature:
             self.position[0] += (self.speed*10) * dt
         if (pos[1]-self.position[1])>0:
             self.position[1] += (self.speed*10) * dt
-        self.hungerLevel -= 0.4
+        self.hungerLevel -= dt*12
         if self.hungerLevel<0: self.hungerLevel=0
-        #print(self.hungerLevel, self.position, self.seesFood)
         return [self.position[0], self.position[1]]
-    def _search(self,angle,screen,color):
-        for j in np.arange(angle-1,angle+1, 0.1):
-            h=180
-            #x=i.position[0]+np.cos(j)*h     #y=i.position[1]+np.sin(j)*h
-            cosj = np.cos(j)
-            sinj = np.sin(j)
-            for height in range(0,h,5):
-                xin=self.position[0]+cosj*height
-                yin=self.position[1]+sinj*height
-                if xin >= 720: continue
-                if xin < 0: continue
-                if yin >= 720: continue
-                if yin < 0: continue
-                cur_pix = screen.get_at((int(xin),int(yin)))
-                if cur_pix[:3]==color:
-                    return [xin,yin]
+    def _search(self,screen,color):
+        if self.searchCooldown <= 0.2:
+            for j in np.arange(0+self.angles[0],2+self.angles[0], 0.1):
+                cosj = np.cos(j)
+                sinj = np.sin(j)
+                h=180
+                for height in range(0,h,5):
+                    xin=self.position[0]+cosj*height
+                    yin=self.position[1]+sinj*height
+                    if xin >= 720: break
+                    if xin < 0: break
+                    if yin >= 720: break
+                    if yin < 0: break
+                    cur_pix = screen.get_at((int(xin),int(yin)))
+                    if cur_pix[:3]==color:
+                        self.angles.append(self.angles.pop(0))
+                        self.searchCooldown = 1
+                        return [xin,yin]
+            self.angles.append(self.angles.pop(0))
+            self.searchCooldown = 1
         return []
