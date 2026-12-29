@@ -17,7 +17,7 @@ class Creature:
         self.seesFood = []
         self.seesMate = []
         self.waypoint = []
-    def _moveTo(self,foodPosition,dt,expenditure):
+    def __moveTo(self,foodPosition,dt,expenditure):
         pos = [int(foodPosition[0]),int(foodPosition[1])]
         if (pos[0]-self.position[0])<0:
             self.position[0] -= (self.speed*10) * dt
@@ -30,7 +30,7 @@ class Creature:
         self.hungerLevel -= dt*expenditure
         if self.hungerLevel<0: self.hungerLevel=0
         return [self.position[0], self.position[1]]
-    def _search(self,screen,color):
+    def __search(self,screen,color):
         if self.searchCooldown <= 0.2:
             for j in np.arange(0+self.angles[0],2+self.angles[0], 0.1):
                 cosj = np.cos(j)
@@ -51,3 +51,44 @@ class Creature:
             self.angles.append(self.angles.pop(0))
             self.searchCooldown = 1
         return []
+    def _spawn(self,radiusMax):
+        if self.radius < radiusMax and self.age<5 and self.hungerLevel>0:self.radius += 0.25
+    def _food(self,screen,dt,arrivalThreshold,foodColor):
+        if self.hungerLevel<50 and self.seesFood == []:
+            self.seesFood = self.__search(screen,foodColor)
+        if self.seesFood != []: 
+            self.waypoint = []
+            self.__moveTo(self.seesFood,dt,expenditure=12)
+            dx,dy = self.position[0]-self.seesFood[0],self.position[1]-self.seesFood[1]
+            distanceSquared = dx*dx + dy*dy
+            if distanceSquared <= arrivalThreshold:self.seesFood = []
+        self.searchCooldown -= dt
+    def _mating(self,screen,dt,arrivalThreshold,colorCode):
+        if self.hungerLevel>=50 and self.reproductiveDrive>=50 and self.seesMate == []:
+            status = self.__search(screen,colorCode)
+            self.seesMate = status
+        if self.seesMate != [] and self.seesFood == []: 
+            self.waypoint = []
+            self.__moveTo(self.seesMate,dt,12)
+            dx,dy = self.position[0]-self.seesMate[0],self.position[1]-self.seesMate[1]
+            distanceSquared = dx*dx + dy*dy
+            if distanceSquared <= arrivalThreshold:self.seesMate = []
+    def _wander(self,dt,screenSZ,arrivalThreshold):
+        if self.waypoint==[] and self.seesFood==[] and self.seesMate==[]: 
+            randomNum1 = random.randint(int(self.position[0]-60),int(self.position[0]+60))
+            randomNum2 = random.randint(int(self.position[1]-60),int(self.position[1]+60))
+            self.waypoint=[randomNum1,randomNum2]
+            screensize = screenSZ-self.radius
+            if self.waypoint[0]>=screensize: self.waypoint[0]=screensize
+            if self.waypoint[0]<=self.radius: self.waypoint[0]=int(self.radius)
+            if self.waypoint[1]>=screensize: self.waypoint[1]=screensize
+            if self.waypoint[1]<=self.radius: self.waypoint[1]=int(self.radius)
+        if self.waypoint!=[] and self.seesFood==[]:
+            self.__moveTo(self.waypoint,dt,12)
+            dx,dy = self.position[0]-self.waypoint[0],self.position[1]-self.waypoint[1]
+            distanceSquared = dx*dx + dy*dy
+            if distanceSquared <= arrivalThreshold:self.waypoint = []
+    def _death(self,dt):
+        if self.age >=5: self.radius -= 0.1
+        if self.hungerLevel <= 0: self.radius -= 0.03
+        else: self.age += dt*0.1

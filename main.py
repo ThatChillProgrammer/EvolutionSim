@@ -88,6 +88,7 @@ def checkForFoodCarnivoreCollisions(i):
             spawnedHerbivores.pop(index)
             i.hungerLevel = 100
             i.reproductiveDrive += 50
+            i.seesFood = []
         index+=1
 
 def checkForCarnivoreCollisions(i):
