@@ -17,7 +17,7 @@ class Creature:
         self.seesFood = []
         self.seesMate = []
         self.waypoint = []
-    def _moveTo(self,foodPosition,dt,expendeture):
+    def _moveTo(self,foodPosition,dt,expenditure):
         pos = [int(foodPosition[0]),int(foodPosition[1])]
         if (pos[0]-self.position[0])<0:
             self.position[0] -= (self.speed*10) * dt
@@ -27,7 +27,7 @@ class Creature:
             self.position[0] += (self.speed*10) * dt
         if (pos[1]-self.position[1])>0:
             self.position[1] += (self.speed*10) * dt
-        self.hungerLevel -= dt*expendeture
+        self.hungerLevel -= dt*expenditure
         if self.hungerLevel<0: self.hungerLevel=0
         return [self.position[0], self.position[1]]
     def _search(self,screen,color):

@@ -9,7 +9,7 @@ import pygame
 longestTime = 0
 longestSeed = 0
 currentTime = 0
-currentSeed = 10
+currentSeed = 253
 
 random.seed(currentSeed)
 
@@ -65,6 +65,7 @@ def checkForFoodHerbivoreCollisions(i):
             spawnedFood.pop(index)
             i.hungerLevel = 100
             i.reproductiveDrive += 50
+            i.seesFood = []
         index+=1
 
 def checkForHerbivoreCollisions(i):
@@ -102,7 +103,7 @@ def checkForCarnivoreCollisions(i):
             j.reproductiveDrive = 0
 
 
-for epochs in range(250):
+for epochs in range(1):
     #Set the random seed for this epoch to ensure reproducibility
     random.seed(currentSeed)
     print("currentSeed: ",currentSeed)
@@ -134,7 +135,7 @@ for epochs in range(250):
         clock.tick(60)
         dt = 0.0167
         currentTime += dt
-        if len(spawnedCarnivores)==0 or len(spawnedHerbivores)==0: break
+        if len(spawnedCarnivores)==0 and len(spawnedHerbivores)==0: break
 
     if currentTime>longestTime:
         longestTime = currentTime
