@@ -1,5 +1,4 @@
 from classes.creature import Creature
-import numpy as np
 import random
 import pygame
 
@@ -7,7 +6,7 @@ class Carnivore(Creature):
     def __init__(self,screenSZ,spawn):
         super().__init__(color='red',spawn=spawn)
         self.screenSZ = screenSZ
-    def setCarnivoreState(self,angle,screen,dt):
+    def setCarnivoreState(self,screen,dt):
         #SPAWN
         if self.radius < 15 and self.age<5 and self.hungerLevel>0:self.radius += 0.25
         #SPAWN
@@ -17,7 +16,7 @@ class Carnivore(Creature):
             self.seesFood = status
         if self.seesFood != []: 
             self.waypoint = []
-            super()._moveTo(self.seesFood,dt)
+            super()._moveTo(self.seesFood,dt,18.5)
             if [int(self.position[0]),int(self.position[1])] == [int(self.seesFood[0]),int(self.seesFood[1])]: self.seesFood = []
         self.searchCooldown -= dt
         #FOOD
@@ -27,7 +26,7 @@ class Carnivore(Creature):
             self.seesMate = status
         if self.seesMate != [] and self.seesFood == []: 
             self.waypoint = []
-            super()._moveTo(self.seesMate,dt)
+            super()._moveTo(self.seesMate,dt,18.5)
             if [int(self.position[0]),int(self.position[1])] == [int(self.seesMate[0]),int(self.seesMate[1])]: self.seesMate = []
         #mating
         #RANDOM WALK
@@ -40,7 +39,7 @@ class Carnivore(Creature):
             if self.waypoint[1]>=705: self.waypoint[1]=705
             if self.waypoint[1]<=15: self.waypoint[1]=15
         if self.waypoint!=[] and self.seesFood==[]:
-            super()._moveTo(self.waypoint,dt)
+            super()._moveTo(self.waypoint,dt,18.5)
             #distance = np.sqrt((self.waypoint[0]-self.position[0])**2+(self.waypoint[1]-self.position[1])**2)
             #if distance+5 < self.radius: self.waypoint = []
             if [int(self.position[0]),int(self.position[1])] == [int(self.waypoint[0]),int(self.waypoint[1])]: self.waypoint = []
@@ -48,7 +47,7 @@ class Carnivore(Creature):
         #DEATH
         if self.age >= 5:self.radius -= 0.1
         if self.hungerLevel <= 0: self.radius -= 0.03
-        else:self.age += dt*0.225
+        else:self.age += dt*0.025
         #DEATH
         pygame.draw.circle(screen,self.color,self.position,self.radius)
         pygame.draw.circle(screen,(255,95,95),self.position,self.radius-2)
