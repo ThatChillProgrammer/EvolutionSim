@@ -109,7 +109,7 @@ initialNofPlants = 55
 initialNofHerbivores = 55
 initialNofCarnivores = 7
 times = []
-for epochs in range(5):
+for epochs in range(1000):
     peakVals = [55,48,14]
     #Set the random seed for this epoch to ensure reproducibility
     random.seed(currentSeed)
