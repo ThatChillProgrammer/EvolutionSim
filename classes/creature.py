@@ -63,8 +63,8 @@ class Creature:
             distanceSquared = dx*dx + dy*dy
             if distanceSquared <= arrivalThreshold:self.seesFood = []
         self.searchCooldown -= dt
-    def _mating(self,screen,dt,arrivalThreshold,colorCode):
-        if self.hungerLevel>=50 and self.reproductiveDrive>=50 and self.seesMate == []:
+    def _mating(self,screen,dt,arrivalThreshold,colorCode,reproductiveMin):
+        if self.hungerLevel>=50 and self.reproductiveDrive>=reproductiveMin and self.seesMate == []:
             status = self.__search(screen,colorCode)
             self.seesMate = status
         if self.seesMate != [] and self.seesFood == []: 
