@@ -18,7 +18,7 @@ pygame.mixer.init()
 pygame.mixer.music.load("./music/song2.mp3")
 pygame.mixer.music.play()
 pygame.mixer.music.set_pos(10)
-screenSize = 240
+screenSize = 480
 screen = pygame.display.set_mode((screenSize, screenSize))
 clock = pygame.time.Clock()
 running = True
@@ -73,9 +73,9 @@ def checkForHerbivoreCollisions(i):
     for j in spawnedHerbivores:
         if i==j: continue
         distance = np.sqrt((i.position[0]-j.position[0])**2+(i.position[1]-j.position[1])**2)
-        if distance < i.radius+10 and j.reproductiveDrive>=50:
+        if distance < i.radius+1 and j.reproductiveDrive>=50:
             herbivore = Herbivore(screenSZ=screenSize,spawn=[j.position[0],j.position[1]])
-            spawnedHerbivores.append(herbivore)
+            if (i.age>0.6 and i.age<4) and (j.age>0.6 and j.age<4): spawnedHerbivores.append(herbivore)
             i.hungerLevel -= 10
             i.reproductiveDrive = 0
             j.hungerLevel -= 10
@@ -96,23 +96,23 @@ def checkForCarnivoreCollisions(i):
     for j in spawnedCarnivores:
         if i==j: continue
         distance = np.sqrt((i.position[0]-j.position[0])**2+(i.position[1]-j.position[1])**2)
-        if distance < i.radius+1 and j.reproductiveDrive>=50:
-            herbivore = Carnivore(screenSZ=screenSize,spawn=[j.position[0],j.position[1]])
-            spawnedCarnivores.append(herbivore)
+        if distance < i.radius and j.reproductiveDrive>=100:
+            carnivore = Carnivore(screenSZ=screenSize,spawn=[j.position[0],j.position[1]])
+            if (i.age>1 and i.age<4) and (j.age>1 and j.age<4): spawnedCarnivores.append(carnivore)
             i.hungerLevel -= 10
-            i.reproductiveDrive = 0
             j.hungerLevel -= 10
+            i.reproductiveDrive = 0
             j.reproductiveDrive = 0
 
 
 initialNofPlants = 55
-initialNofHerbivores = 60
-initialNofCarnivores = 6
+initialNofHerbivores = 55
+initialNofCarnivores = 7
 times = []
-for epochs in range(1):
+for epochs in range(5):
     peakVals = [55,48,14]
     #Set the random seed for this epoch to ensure reproducibility
-    random.seed(2)
+    random.seed(currentSeed)
 
     spawnedFood = []
     spawnedHerbivores = []
