@@ -13,15 +13,13 @@ currentSeed = 0
 averageTime = 0
 firstSpeciesExtinct = ""
 
-
-random.seed(currentSeed)
-
 pygame.init()
 pygame.mixer.init()
-#pygame.mixer.music.load("./music/song2.mp3")
-#pygame.mixer.music.play()
-#pygame.mixer.music.set_pos(10)
-screen = pygame.display.set_mode((720, 720))
+pygame.mixer.music.load("./music/song2.mp3")
+pygame.mixer.music.play()
+pygame.mixer.music.set_pos(10)
+screenSize = 240
+screen = pygame.display.set_mode((screenSize, screenSize))
 clock = pygame.time.Clock()
 running = True
 dt = 0.0167
@@ -32,7 +30,7 @@ def handleFood(dt):
     for i in spawnedFood:
         spawnedFood[index].drawSelf(screen,dt)
         reproduce = spawnedFood[index].reproduce(screen,dt)
-        if reproduce != [] and len(spawnedFood)<220: spawnedFood.append(Food(screenSZ=screen,position=reproduce))
+        if reproduce != [] and len(spawnedFood)<220: spawnedFood.append(Food(screenSZ=screenSize,position=reproduce))
         if spawnedFood[index].age>=10: spawnedFood.pop(index); index-=1; continue;
         index += 1
 
@@ -76,7 +74,7 @@ def checkForHerbivoreCollisions(i):
         if i==j: continue
         distance = np.sqrt((i.position[0]-j.position[0])**2+(i.position[1]-j.position[1])**2)
         if distance < i.radius+10 and j.reproductiveDrive>=50:
-            herbivore = Herbivore(screenSZ=720,spawn=[j.position[0],j.position[1]])
+            herbivore = Herbivore(screenSZ=screenSize,spawn=[j.position[0],j.position[1]])
             spawnedHerbivores.append(herbivore)
             i.hungerLevel -= 10
             i.reproductiveDrive = 0
@@ -87,7 +85,7 @@ def checkForFoodCarnivoreCollisions(i):
     index = 0
     for j in spawnedHerbivores:
         distance = np.sqrt((i.position[0]-j.position[0])**2+(i.position[1]-j.position[1])**2)
-        if distance <= i.radius:
+        if distance <= i.radius+2:
             spawnedHerbivores.pop(index)
             i.hungerLevel = 100
             i.reproductiveDrive += 50
@@ -98,8 +96,8 @@ def checkForCarnivoreCollisions(i):
     for j in spawnedCarnivores:
         if i==j: continue
         distance = np.sqrt((i.position[0]-j.position[0])**2+(i.position[1]-j.position[1])**2)
-        if distance < i.radius+15 and j.reproductiveDrive>=100:
-            herbivore = Carnivore(screenSZ=720,spawn=[j.position[0],j.position[1]])
+        if distance < i.radius+1 and j.reproductiveDrive>=50:
+            herbivore = Carnivore(screenSZ=screenSize,spawn=[j.position[0],j.position[1]])
             spawnedCarnivores.append(herbivore)
             i.hungerLevel -= 10
             i.reproductiveDrive = 0
@@ -108,12 +106,13 @@ def checkForCarnivoreCollisions(i):
 
 
 initialNofPlants = 55
-initialNofHerbivores = 48
-initialNofCarnivores = 14
-peakVals = [55,48,14]
-for epochs in range(3):
+initialNofHerbivores = 60
+initialNofCarnivores = 6
+times = []
+for epochs in range(1):
+    peakVals = [55,48,14]
     #Set the random seed for this epoch to ensure reproducibility
-    random.seed(currentSeed)
+    random.seed(2)
 
     spawnedFood = []
     spawnedHerbivores = []
@@ -121,13 +120,13 @@ for epochs in range(3):
 
     #Populate the world with herbivores, carnivores, and food
     for i in range(initialNofPlants):
-        food_ = Food(screenSZ=screen,position=[random.randint(5,720-5),random.randint(5,720-5)])
+        food_ = Food(screenSZ=screenSize,position=[random.randint(5,screenSize-5),random.randint(5,screenSize-5)])
         spawnedFood.append(food_)
     for i in range(initialNofHerbivores):
-        herbivore = Herbivore(screenSZ=720,spawn=[random.randint(10,720-10),random.randint(10,720-10)])
+        herbivore = Herbivore(screenSZ=screenSize,spawn=[random.randint(10,screenSize-10),random.randint(10,screenSize-10)])
         spawnedHerbivores.append(herbivore)
     for i in range(initialNofCarnivores):
-        carnivore = Carnivore(screenSZ=720,spawn=[random.randint(15,720-15),random.randint(15,720-15)])
+        carnivore = Carnivore(screenSZ=screenSize,spawn=[random.randint(15,screenSize-15),random.randint(15,screenSize-15)])
         spawnedCarnivores.append(carnivore)
 
     #Run the simulation until all herbivores or carnivores die
@@ -149,9 +148,8 @@ for epochs in range(3):
         if len(spawnedHerbivores)==0:firstSpeciesExtinct = "Herbivores";break
         if len(spawnedCarnivores)==0:firstSpeciesExtinct = "Carnivores";break
 
-    if currentTime>longestTime:
-        longestTime = currentTime
-        longestSeed = currentSeed
+    times.append(currentTime)
+    if currentTime>longestTime:longestTime = currentTime; longestSeed = currentSeed
     print(f"========= Epoch: {epochs} =========")
     print(f"Seed: {currentSeed}")
     print(f"Survival Time(s): {int(currentTime)}")
@@ -172,14 +170,14 @@ for epochs in range(3):
     print(f"Peak: {peakVals[2]}")
     print(f"Final: {len(spawnedCarnivores)}")
     print(f"============================\n")
-    if averageTime == 0: averageTime+=currentTime
-    else: averageTime = (averageTime+currentTime)/2
-
+    firstSpeciesExtinct = ""
     currentTime = 0
     currentSeed += 1
 
-print("Average Time(s):", averageTime)
-print("Longest Time(s): ",longestTime)
+for i in times:averageTime += i
+averageTime = averageTime/len(times)
+print("Average Time(s):", int(averageTime))
+print("Longest Time(s): ",int(longestTime))
 print("Best Seed: ",longestSeed)
 
 pygame.quit()
