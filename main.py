@@ -69,18 +69,6 @@ def checkForFoodHerbivoreCollisions(i):
             i.seesFood = []
         index+=1
 
-def checkForHerbivoreCollisions(i):
-    for j in spawnedHerbivores:
-        if i==j: continue
-        distance = np.sqrt((i.position[0]-j.position[0])**2+(i.position[1]-j.position[1])**2)
-        if distance < i.radius+1 and j.reproductiveDrive>=50:
-            herbivore = Herbivore(screenSZ=screenSize,spawn=[j.position[0],j.position[1]])
-            if (i.age>0.6 and i.age<4) and (j.age>0.6 and j.age<4): spawnedHerbivores.append(herbivore)
-            i.hungerLevel -= 10
-            i.reproductiveDrive = 0
-            j.hungerLevel -= 10
-            j.reproductiveDrive = 0
-
 def checkForFoodCarnivoreCollisions(i):
     index = 0
     for j in spawnedHerbivores:
@@ -92,13 +80,27 @@ def checkForFoodCarnivoreCollisions(i):
             i.seesFood = []
         index+=1
 
+tempHerbivoreSpawnList = []
+def checkForHerbivoreCollisions(i):
+    for j in spawnedHerbivores:
+        if i==j: continue
+        distance = np.sqrt((i.position[0]-j.position[0])**2+(i.position[1]-j.position[1])**2)
+        if distance < i.radius+1 and j.reproductiveDrive>=50:
+            herbivore = Herbivore(screenSZ=screenSize,spawn=[j.position[0],j.position[1]])
+            if (i.age>0.6 and i.age<4) and (j.age>0.6 and j.age<4): tempHerbivoreSpawnList.append(herbivore)
+            i.hungerLevel -= 10
+            i.reproductiveDrive = 0
+            j.hungerLevel -= 10
+            j.reproductiveDrive = 0
+
+tempCarnivoreSpawnList = []
 def checkForCarnivoreCollisions(i):
     for j in spawnedCarnivores:
         if i==j: continue
         distance = np.sqrt((i.position[0]-j.position[0])**2+(i.position[1]-j.position[1])**2)
         if distance < i.radius and j.reproductiveDrive>=100:
             carnivore = Carnivore(screenSZ=screenSize,spawn=[j.position[0],j.position[1]])
-            if (i.age>1 and i.age<4) and (j.age>1 and j.age<4): spawnedCarnivores.append(carnivore)
+            if (i.age>1 and i.age<4) and (j.age>1 and j.age<4): tempCarnivoreSpawnList.append(carnivore)
             i.hungerLevel -= 10
             j.hungerLevel -= 10
             i.reproductiveDrive = 0
@@ -144,6 +146,10 @@ for epochs in range(1000):
         if len(spawnedFood)>peakVals[0]:peakVals[0]=len(spawnedFood)
         if len(spawnedHerbivores)>peakVals[1]:peakVals[1]=len(spawnedHerbivores)
         if len(spawnedCarnivores)>peakVals[2]:peakVals[2]=len(spawnedCarnivores)
+        for i in tempHerbivoreSpawnList: spawnedHerbivores.append(i)
+        for i in tempCarnivoreSpawnList: spawnedCarnivores.append(i)
+        tempHerbivoreSpawnList = []
+        tempCarnivoreSpawnList = []
         if len(spawnedFood)==0:firstSpeciesExtinct = "Plants";break
         if len(spawnedHerbivores)==0:firstSpeciesExtinct = "Herbivores";break
         if len(spawnedCarnivores)==0:firstSpeciesExtinct = "Carnivores";break
